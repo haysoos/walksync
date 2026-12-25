@@ -1,6 +1,6 @@
-# Belt control: safety plan (draft for approval, 2026-12-24)
+# Belt control: safety plan (approved 2026-12-24)
 
-Nothing in this plan is built yet. Version 1 stays read-only until this plan is approved.
+Approved by the owner on 2026-12-24 with the decisions under "Decisions" below.
 
 ## The main risk
 
@@ -34,9 +34,10 @@ working exactly as now, and the app never changes any treadmill setting that cou
 5. **Start needs a deliberate action:** press and hold Start for 1 second (no pocket taps). The belt starts at the
    treadmill's minimum speed. Speed buttons stay disabled until the treadmill reports the belt moving (sending a
    speed too soon after start is known to drop the connection on these models).
-6. **Speed limits:** never outside the range the treadmill reports (yours: 1.6 to 6.4 km/h), plus a maximum you set
-   in the app (default 4.0 km/h). Taps change speed by 0.1 km/h; holding changes it by 0.5 km/h per step, at most one
-   step every 0.6 s. At most one speed command in flight; newer taps replace pending ones instead of queueing up.
+6. **Speed limits:** never outside the range the treadmill reports (yours: 1.6 to 6.4 km/h, 1.0 to 4.0 mph), plus a
+   maximum you can set lower in the app (default: the treadmill's maximum). The control screen works in mph: taps
+   change speed by 0.1 mph, holding repeats 0.5 mph steps, at most one step every 0.6 s. Requests are rounded to the
+   treadmill's 0.1 km/h steps. At most one speed command in flight; newer taps replace pending ones instead of queueing up.
 7. **No commands while disconnected, and none queued for later.** After a reconnect the app never resends a speed or
    restarts the belt on its own.
 8. **Show what the treadmill reports, not what was asked.** The big number is the belt's actual speed from its own
@@ -68,7 +69,8 @@ working exactly as now, and the app never changes any treadmill setting that cou
    - [ ] Force-closing the app mid-walk: the remote stops the belt
    - [ ] Stop in the notification works with the screen locked
 
-## Open questions for you
+## Decisions
 
-- Your maximum speed in the app: 4.0 km/h by default, or another value?
-- Holding a speed button: repeat 0.5 km/h steps while held (one step every 0.6 s), or one 0.5 jump per hold?
+- Units: mph throughout the control screen.
+- Maximum speed: the treadmill's own maximum (4.0 mph on the KS-Z3C); the owner's suggested 5 mph is above what it can do.
+- Holding + or -: repeats 0.5 mph steps while held, one step every 0.6 s.
