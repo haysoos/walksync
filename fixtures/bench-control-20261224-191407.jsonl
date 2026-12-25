@@ -1,0 +1,29 @@
+{"t": 1.94, "kind": "connected"}
+{"t": 2.37, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 3.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 4.38, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 5.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 6.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 7.35, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 7.96, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 8.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 9.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 10.38, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 11.04, "kind": "tx", "label": "start", "hex": "07"}
+{"t": 11.12, "kind": "rx", "ch": "control_point", "hex": "800705"}
+{"t": 11.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 12.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 13.35, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 14.37, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 15.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 16.35, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 17.34, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 18.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 19.38, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 20.34, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 21.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 22.38, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 23.34, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 24.36, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 25.35, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 26.21, "kind": "note", "text": "belt moving after start: False"}
