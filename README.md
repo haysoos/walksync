@@ -95,3 +95,7 @@ Findings are in `PHASE1.md`; recorded packets are in `fixtures/`.
 ## Credits
 
 Protocol details from [mcdax/walkingpad-controller](https://github.com/mcdax/walkingpad-controller) (MIT).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Not affiliated with KingSmith or WalkingPad.
