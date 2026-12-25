@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.WalkSync" parent="android:Theme.Material.NoActionBar" />
+</resources>
