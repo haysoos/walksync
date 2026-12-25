@@ -1,0 +1,167 @@
+{"t": 4.1, "kind": "connected"}
+{"t": 4.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 5.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 6.29, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 7.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 8.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 9.29, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000000000000000"}
+{"t": 10.11, "kind": "tx", "label": "unlock", "hex": "710005b8e55a4333e3", "ch": "supplement"}
+{"t": 10.19, "kind": "rx", "ch": "supplement", "hex": "718000f1"}
+{"t": 10.21, "kind": "tx", "label": "manual mode", "hex": "7501010178", "ch": "supplement"}
+{"t": 10.28, "kind": "rx", "ch": "supplement", "hex": "7581020100f9"}
+{"t": 12.32, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 12.47, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 12.56, "kind": "tx", "label": "start", "hex": "07"}
+{"t": 12.71, "kind": "rx", "ch": "control_point", "hex": "800701"}
+{"t": 12.83, "kind": "rx", "ch": "training_status", "hex": "030e33000000"}
+{"t": 13.67, "kind": "rx", "ch": "training_status", "hex": "030e32000000"}
+{"t": 14.66, "kind": "rx", "ch": "training_status", "hex": "030e31000000"}
+{"t": 15.65, "kind": "rx", "ch": "training_status", "hex": "030e30000000"}
+{"t": 16.76, "kind": "rx", "ch": "machine_status", "hex": "04"}
+{"t": 16.85, "kind": "rx", "ch": "training_status", "hex": "010d"}
+{"t": 18.29, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000100000000"}
+{"t": 18.47, "kind": "note", "text": "belt moving after start: True"}
+{"t": 19.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000200000000"}
+{"t": 20.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000300000000"}
+{"t": 21.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000400000000"}
+{"t": 22.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000500000000"}
+{"t": 23.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000600000000"}
+{"t": 24.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000700000000"}
+{"t": 25.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000800000000"}
+{"t": 26.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000900000000"}
+{"t": 27.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000a00000000"}
+{"t": 28.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000b00000000"}
+{"t": 28.47, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 28.61, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 28.7, "kind": "tx", "label": "speed 2.4", "hex": "02f000"}
+{"t": 28.85, "kind": "rx", "ch": "control_point", "hex": "800201f000"}
+{"t": 29.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000000c00000000"}
+{"t": 30.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000000d00000000"}
+{"t": 31.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000000e00000000"}
+{"t": 32.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000000f00000000"}
+{"t": 33.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000001000000000"}
+{"t": 34.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000001100000000"}
+{"t": 35.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000001200000000"}
+{"t": 35.4, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 35.54, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 35.63, "kind": "tx", "label": "speed 3.2", "hex": "024001"}
+{"t": 35.78, "kind": "rx", "ch": "control_point", "hex": "8002014001"}
+{"t": 36.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000001300000000"}
+{"t": 37.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001400000000"}
+{"t": 38.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001500000000"}
+{"t": 39.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001600000000"}
+{"t": 40.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001700000000"}
+{"t": 41.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001800000000"}
+{"t": 42.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001900000000"}
+{"t": 42.33, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 42.47, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 42.56, "kind": "tx", "label": "stop while moving", "hex": "0801"}
+{"t": 42.74, "kind": "rx", "ch": "control_point", "hex": "80080501"}
+{"t": 43.28, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001a00000000"}
+{"t": 44.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001b00000000"}
+{"t": 45.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001c00000000"}
+{"t": 46.25, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001d00000000"}
+{"t": 47.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001e00000000"}
+{"t": 48.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000001f00000000"}
+{"t": 49.25, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000002000000000"}
+{"t": 50.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000002100000000"}
+{"t": 50.71, "kind": "note", "text": "plain stop while moving worked: False"}
+{"t": 50.71, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 50.87, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 50.93, "kind": "tx", "label": "stop", "hex": "0801"}
+{"t": 51.08, "kind": "rx", "ch": "control_point", "hex": "80080501"}
+{"t": 51.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000002200000000"}
+{"t": 52.25, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000002300000000"}
+{"t": 53.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000002400000000"}
+{"t": 54.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000002500000000"}
+{"t": 55.25, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000002600000000"}
+{"t": 56.3, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000002700000000"}
+{"t": 57.04, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 57.17, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 57.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424400100000000000000002800000000"}
+{"t": 57.26, "kind": "tx", "label": "pause", "hex": "0802"}
+{"t": 57.41, "kind": "rx", "ch": "control_point", "hex": "80080102"}
+{"t": 57.44, "kind": "rx", "ch": "supplement", "hex": "73500d002e0000000000000000000000fe"}
+{"t": 57.47, "kind": "rx", "ch": "machine_status", "hex": "0202"}
+{"t": 57.55, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 57.56, "kind": "rx", "ch": "training_status", "hex": "010f"}
+{"t": 57.68, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 57.77, "kind": "tx", "label": "stop after pause", "hex": "0801"}
+{"t": 57.92, "kind": "rx", "ch": "control_point", "hex": "80080501"}
+{"t": 59.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424220100000000000000002800000000"}
+{"t": 60.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424e60000000000000000002800000000"}
+{"t": 61.25, "kind": "rx", "ch": "treadmill_data", "hex": "8424dc0000000000000000002800000000"}
+{"t": 61.87, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 62.0, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 62.12, "kind": "tx", "label": "stop", "hex": "0801"}
+{"t": 62.27, "kind": "rx", "ch": "control_point", "hex": "80080501"}
+{"t": 63.26, "kind": "rx", "ch": "treadmill_data", "hex": "84248c0000000000000000002800000000"}
+{"t": 64.25, "kind": "rx", "ch": "treadmill_data", "hex": "8424500000000000000000002800000000"}
+{"t": 65.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424140000000000000000002800000000"}
+{"t": 66.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000002800000000"}
+{"t": 71.43, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 71.57, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 71.66, "kind": "tx", "label": "start 2", "hex": "07"}
+{"t": 71.81, "kind": "rx", "ch": "control_point", "hex": "800701"}
+{"t": 71.93, "kind": "rx", "ch": "training_status", "hex": "030e33000000"}
+{"t": 72.77, "kind": "rx", "ch": "training_status", "hex": "030e32000000"}
+{"t": 73.76, "kind": "rx", "ch": "training_status", "hex": "030e31000000"}
+{"t": 74.75, "kind": "rx", "ch": "training_status", "hex": "030e30000000"}
+{"t": 75.86, "kind": "rx", "ch": "machine_status", "hex": "04"}
+{"t": 75.92, "kind": "rx", "ch": "training_status", "hex": "010d"}
+{"t": 77.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000002900000000"}
+{"t": 78.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000002a00000000"}
+{"t": 79.25, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000002b00000000"}
+{"t": 80.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000002c00000000"}
+{"t": 81.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000002d00000000"}
+{"t": 81.4, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 81.53, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 81.62, "kind": "tx", "label": "speed 2.4 (2)", "hex": "02f000"}
+{"t": 81.77, "kind": "rx", "ch": "control_point", "hex": "800201f000"}
+{"t": 82.25, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000002e00000000"}
+{"t": 83.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000002f00000000"}
+{"t": 84.26, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000003000000000"}
+{"t": 85.25, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000003100000000"}
+{"t": 86.27, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000003200000000"}
+{"t": 87.29, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000003300000000"}
+{"t": 87.72, "kind": "note", "text": "bluetooth dropped by bench"}
+{"t": 106.73, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000004600000000"}
+{"t": 106.91, "kind": "connected"}
+{"t": 106.91, "kind": "tx", "label": "unlock", "hex": "7100056b985a433349", "ch": "supplement"}
+{"t": 107.0, "kind": "rx", "ch": "supplement", "hex": "718000f1"}
+{"t": 107.01, "kind": "tx", "label": "manual mode", "hex": "7501010178", "ch": "supplement"}
+{"t": 107.12, "kind": "rx", "ch": "supplement", "hex": "7581020100f9"}
+{"t": 107.22, "kind": "note", "text": "speed seen after reconnect: 2.4"}
+{"t": 107.22, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 107.36, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 107.45, "kind": "tx", "label": "stop", "hex": "0801"}
+{"t": 107.6, "kind": "rx", "ch": "control_point", "hex": "80080501"}
+{"t": 107.66, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000004700000000"}
+{"t": 108.68, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000004800000000"}
+{"t": 109.7, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000004900000000"}
+{"t": 110.72, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000004a00000000"}
+{"t": 111.71, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000004b00000000"}
+{"t": 112.67, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000004c00000000"}
+{"t": 113.57, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 113.66, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000004d00000000"}
+{"t": 113.69, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 113.78, "kind": "tx", "label": "pause", "hex": "0802"}
+{"t": 113.93, "kind": "rx", "ch": "control_point", "hex": "80080102"}
+{"t": 113.96, "kind": "rx", "ch": "supplement", "hex": "73500d002e0000000000000000000000fe"}
+{"t": 114.05, "kind": "rx", "ch": "machine_status", "hex": "0202"}
+{"t": 114.07, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 114.08, "kind": "rx", "ch": "training_status", "hex": "010f"}
+{"t": 114.2, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 114.29, "kind": "tx", "label": "stop after pause", "hex": "0801"}
+{"t": 114.5, "kind": "rx", "ch": "control_point", "hex": "80080501"}
+{"t": 114.68, "kind": "rx", "ch": "treadmill_data", "hex": "8424f00000000000000000004e00000000"}
+{"t": 115.7, "kind": "rx", "ch": "treadmill_data", "hex": "8424c80000000000000000004e00000000"}
+{"t": 116.66, "kind": "rx", "ch": "treadmill_data", "hex": "8424a00000000000000000004e00000000"}
+{"t": 117.68, "kind": "rx", "ch": "treadmill_data", "hex": "84248c0000000000000000004e00000000"}
+{"t": 118.4, "kind": "tx", "label": "request control", "hex": "00"}
+{"t": 118.52, "kind": "rx", "ch": "control_point", "hex": "800001"}
+{"t": 118.61, "kind": "tx", "label": "stop", "hex": "0801"}
+{"t": 118.76, "kind": "rx", "ch": "control_point", "hex": "80080501"}
+{"t": 119.69, "kind": "rx", "ch": "treadmill_data", "hex": "8424280000000000000000004e00000000"}
+{"t": 120.68, "kind": "rx", "ch": "treadmill_data", "hex": "84240a0000000000000000004e00000000"}
+{"t": 121.73, "kind": "rx", "ch": "treadmill_data", "hex": "8424000000000000000000004e00000000"}

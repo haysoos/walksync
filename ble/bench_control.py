@@ -155,7 +155,8 @@ class Bench:
     async def wait_stopped(self, timeout):
         end = time.monotonic() + timeout
         while time.monotonic() < end:
-            if self.speed == 0 or self.status in (0x01, 0x02):
+            # Only 0 km/h counts: status 02 (paused) arrives while the belt is still slowing down (bench test 2).
+            if self.speed == 0 or self.status == 0x01:
                 return True
             await asyncio.sleep(0.2)
         return False
