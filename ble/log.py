@@ -47,7 +47,8 @@ class ReadOnlyClient(BleakClient):
 async def find():
     print("Scanning for the treadmill (FTMS service)...")
     dev = await BleakScanner.find_device_by_filter(
-        lambda d, a: FTMS_SERVICE in [u.lower() for u in a.service_uuids] or (d.name or "").startswith("KS-"),
+        # Only the treadmill advertises FTMS; its remote (KS-REMOTE-*) also starts with "KS-", so never match by name.
+        lambda d, a: FTMS_SERVICE in [u.lower() for u in a.service_uuids],
         timeout=15)
     if not dev:
         sys.exit("Treadmill not found. Is it on, and is KS Fit closed on every phone?")

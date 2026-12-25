@@ -13,7 +13,7 @@ from pathlib import Path
 from bleak import BleakClient, BleakScanner
 
 FTMS = "00001826-0000-1000-8000-00805f9b34fb"
-NAME_HINT = re.compile(r"walking|kingsmith|^ks[-_ ]|^ks\b|walkingpad|^wp", re.I)
+NAME_HINT = re.compile(r"walking|kingsmith|^ks[-_ ](?!remote)|walkingpad", re.I)  # KS-REMOTE-* is the handheld remote
 DEVICE_INFO = {  # Device Information service (0x180A) characteristics worth reading
     "00002a24-0000-1000-8000-00805f9b34fb": "model_number",
     "00002a29-0000-1000-8000-00805f9b34fb": "manufacturer",
