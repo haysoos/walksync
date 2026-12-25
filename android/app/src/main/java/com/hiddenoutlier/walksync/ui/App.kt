@@ -28,6 +28,9 @@ import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Switch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -87,6 +90,7 @@ import java.util.Date
 private enum class Tab(val label: String, val icon: ImageVector) {
     CONNECT("Connect", Icons.Filled.Bluetooth),
     WALK("Walk", Icons.Filled.DirectionsWalk),
+    BELT("Belt", Icons.Filled.Speed),
     HISTORY("History", Icons.Filled.History),
     SETTINGS("Settings", Icons.Filled.Settings),
 }
@@ -102,13 +106,17 @@ fun App() {
             }
         }
     }) { pad ->
-        Column(Modifier.padding(pad).fillMaxSize()) {
-            when (tab) {
-                Tab.CONNECT -> ConnectScreen(onTracking = { tab = Tab.WALK })
-                Tab.WALK -> WalkScreen()
-                Tab.HISTORY -> HistoryScreen()
-                Tab.SETTINGS -> SettingsScreen()
+        Box(Modifier.padding(pad).fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                when (tab) {
+                    Tab.CONNECT -> ConnectScreen(onTracking = { tab = Tab.WALK })
+                    Tab.WALK -> WalkScreen()
+                    Tab.BELT -> BeltScreen(onOpenSettings = { tab = Tab.SETTINGS })
+                    Tab.HISTORY -> HistoryScreen()
+                    Tab.SETTINGS -> SettingsScreen()
+                }
             }
+            ConnectionLostOverlay()
         }
     }
 }
@@ -165,7 +173,8 @@ private fun ConnectScreen(onTracking: () -> Unit) {
                     }
                     if (running) OutlinedButton(onClick = { RecordingService.stop(ctx) }) { Text("Stop tracking") }
                     else Button(onClick = { RecordingService.start(ctx) }) { Text("Start tracking") }
-                    Text("Tracking stays on in the background and records each walk when the belt moves. It never controls the belt.",
+                    Text(if (Prefs.get(ctx).control.collectAsState().value) "Tracking stays on in the background and records each walk when the belt moves. Belt control is on: use the Belt tab."
+                        else "Tracking stays on in the background and records each walk when the belt moves. It never controls the belt.",
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -364,6 +373,7 @@ private fun SettingsScreen() {
             Slider(value = endAfter.toFloat(), onValueChange = { prefs.setEndAfterMin(it.toInt()) }, valueRange = 1f..10f, steps = 8)
             Text("Takes effect the next time tracking starts.", style = MaterialTheme.typography.bodySmall)
         }
+        BeltControlSection(prefs)
         Section("Background recording") {
             Text(if (batteryOk) "✓ Battery optimization is off for Walk Sync."
                 else "To keep recording with the screen locked, set Walk Sync's battery use to Unrestricted: Settings › Apps › Walk Sync › App battery usage › Unrestricted.")
@@ -387,7 +397,7 @@ private fun SettingsScreen() {
             OutlinedButton(onClick = { confirmDelete = true }) { Text("Delete all data") }
         }
         Section("About") {
-            Text("Read-only: Walk Sync never starts, stops or changes the treadmill. No accounts, no internet, no analytics. Walks stay on this phone and in Health Connect.",
+            Text("Belt control is off unless you switch it on above; then the app can only start, pause/stop and set the speed, never change a treadmill setting. No accounts, no internet, no analytics. Walks stay on this phone and in Health Connect.",
                 style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -413,6 +423,46 @@ private fun SettingsScreen() {
                 }) { Text("Delete") }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } })
+    }
+}
+
+/** Rule 1: off by default; switched on only after reading and confirming the safety screen. */
+@Composable
+private fun BeltControlSection(prefs: Prefs) {
+    val on by prefs.control.collectAsState()
+    val maxMph by prefs.maxMph.collectAsState()
+    var confirm by remember { mutableStateOf(false) }
+    Section("Belt control") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Start, stop and change speed from the app", Modifier.weight(1f))
+            Switch(checked = on, onCheckedChange = { if (it) confirm = true else prefs.setControl(false) })
+        }
+        if (on) {
+            val top = maxMph ?: 4.0
+            Text("Maximum speed: ${String.format(java.util.Locale.US, "%.1f", top)} mph" + if (maxMph == null) " (the treadmill's maximum)" else "")
+            Slider(value = top.toFloat(), valueRange = 1f..4f, steps = 29,
+                onValueChange = { v -> val r = Math.round(v * 10) / 10.0; prefs.setMaxMph(if (r >= 4.0) null else r) })
+        }
+    }
+    if (confirm) {
+        var ok by remember { mutableStateOf(false) }
+        AlertDialog(onDismissRequest = { confirm = false },
+            title = { Text("Before you turn on belt control") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("• If the phone loses Bluetooth, the app crashes or the battery dies, the belt keeps running. The app can't stop it then.")
+                    Text("• Keep the WalkingPad remote within reach whenever the belt runs. It always works, with or without the app.")
+                    Text("• Stop in the app pauses the belt (it slows to 0 in a few seconds), then ends the session.")
+                    Text("• If the connection drops while the belt runs, the phone sounds an alarm: use the remote.")
+                    Text("• Close KS Fit while using Walk Sync: the treadmill takes one connection at a time.")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(ok, { ok = it })
+                        Text("I'll keep the remote within reach")
+                    }
+                }
+            },
+            confirmButton = { TextButton(enabled = ok, onClick = { confirm = false; prefs.setControl(true) }) { Text("Turn on") } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } })
     }
 }
 

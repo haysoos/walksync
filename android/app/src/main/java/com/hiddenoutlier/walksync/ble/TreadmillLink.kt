@@ -21,8 +21,15 @@ import android.os.Build
 import android.os.ParcelUuid
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
+import com.hiddenoutlier.walksync.control.BeltTransport
+import com.hiddenoutlier.walksync.control.Channel
 import com.hiddenoutlier.walksync.core.Ftms
 import com.hiddenoutlier.walksync.core.GattPolicy
+import com.hiddenoutlier.walksync.core.SpeedRange
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,6 +39,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface LinkState {
     data object Stopped : LinkState
@@ -64,13 +72,27 @@ object BlePermissions {
     }
 }
 
+/** Belt-control hooks, set by the recording service only when control is switched on. */
+interface ControlHooks {
+    /** Subscribed and the speed range read (null if the treadmill didn't report one). */
+    fun onControlReady(range: SpeedRange?)
+    fun onDisconnected(intentional: Boolean)
+    fun onControlPoint(value: ByteArray)
+    fun onSupplement(value: ByteArray)
+    /** Command limits for GattPolicy; null blocks every command. */
+    fun limits(): GattPolicy.Limits?
+}
+
 /**
  * Connects to the remembered treadmill, subscribes to Treadmill Data and reconnects after drops.
- * Read-only: the only write is the CCCD "enable notifications" request, checked by [GattPolicy] first.
- * There is deliberately no characteristic write anywhere in this class.
+ * Without [control] it is read-only: the only write is the CCCD "enable notifications" request. With [control]
+ * (belt control switched on) it also subscribes to the control channels and sends the commands BeltController asks
+ * for. Every write goes through [GattPolicy] immediately before it is made.
  */
 @SuppressLint("MissingPermission") // every entry point checks BlePermissions.granted first
-class TreadmillLink(private val ctx: Context, private val onPacket: (ByteArray) -> Unit) {
+class TreadmillLink(private val ctx: Context, private val onPacket: (ByteArray) -> Unit) : BeltTransport {
+    /** Read when a connection is set up; change it with [restart]. */
+    @Volatile var control: ControlHooks? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val adapter: BluetoothAdapter? = ctx.getSystemService(BluetoothManager::class.java)?.adapter
 
@@ -87,6 +109,11 @@ class TreadmillLink(private val ctx: Context, private val onPacket: (ByteArray) 
     private var watchdog: Job? = null
     @Volatile private var lastPacketMs = 0L
     private var failures = 0
+    private var linkControl: ControlHooks? = null // the hooks this connection was set up with
+
+    // Android allows one GATT operation at a time: each waits for its callback.
+    private val gattOp = Mutex()
+    private var opDone: CompletableDeferred<Pair<Int, ByteArray?>>? = null
 
     /** Lists nearby treadmills (devices advertising the Fitness Machine service), for the Connect screen. */
     fun discover(): Boolean {
@@ -115,7 +142,16 @@ class TreadmillLink(private val ctx: Context, private val onPacket: (ByteArray) 
         loop = scope.launch { connectLoop() }
     }
 
+    /** Reconnects so a changed [control] takes effect. */
+    fun restart() {
+        val address = target ?: return
+        stop()
+        start(address)
+    }
+
     fun stop() {
+        linkControl?.onDisconnected(true)
+        linkControl = null
         target = null
         loop?.cancel(); loop = null
         watchdog?.cancel()
@@ -182,6 +218,8 @@ class TreadmillLink(private val ctx: Context, private val onPacket: (ByteArray) 
 
     private fun onDropped(g: BluetoothGatt) {
         watchdog?.cancel()
+        opDone?.cancel()
+        if (gatt === g) { linkControl?.onDisconnected(false); linkControl = null }
         runCatching { g.close() }
         if (gatt === g) gatt = null
         if (target != null) {
@@ -189,28 +227,94 @@ class TreadmillLink(private val ctx: Context, private val onPacket: (ByteArray) 
         }
     }
 
-    private fun subscribe(g: BluetoothGatt, attempt: Int) {
+    private suspend fun setup(g: BluetoothGatt) {
         val ch = g.getService(Ftms.SERVICE)?.getCharacteristic(Ftms.TREADMILL_DATA)
-        val d = ch?.getDescriptor(Ftms.CCCD)
-        if (ch == null || d == null) { g.disconnect(); return }
-        GattPolicy.checkDescriptorWrite(ch.uuid, d.uuid, GattPolicy.ENABLE_NOTIFICATION)
-        g.setCharacteristicNotification(ch, true)
-        if (Build.VERSION.SDK_INT >= 33) {
-            g.writeDescriptor(d, GattPolicy.ENABLE_NOTIFICATION)
-        } else {
-            @Suppress("DEPRECATION")
-            d.value = GattPolicy.ENABLE_NOTIFICATION
-            @Suppress("DEPRECATION")
-            g.writeDescriptor(d)
+        if (ch == null) { g.disconnect(); return }
+        val hooks = control
+        if (!enable(g, ch, GattPolicy.ENABLE_NOTIFICATION, hooks != null)) { g.disconnect(); return }
+        armWatchdog(g, ch, 1)
+        if (hooks != null && gatt === g) {
+            val ftms = g.getService(Ftms.SERVICE)
+            val range = ftms?.getCharacteristic(Ftms.SPEED_RANGE)?.let { read(g, it) }?.let { SpeedRange.parse(it) }
+            var ok = ftms?.getCharacteristic(Ftms.MACHINE_STATUS)?.let { enable(g, it, GattPolicy.ENABLE_NOTIFICATION, true) } ?: false
+            ok = ok && (ftms?.getCharacteristic(Ftms.CONTROL_POINT)?.let { enable(g, it, GattPolicy.ENABLE_INDICATION, true) } ?: false)
+            ok = ok && (g.getService(Ftms.SUPPLEMENT_SERVICE)?.getCharacteristic(Ftms.SUPPLEMENT_NOTIFY)
+                ?.let { enable(g, it, GattPolicy.ENABLE_NOTIFICATION, true) } ?: false)
+            if (gatt === g) {
+                linkControl = hooks
+                hooks.onControlReady(if (ok) range else null)
+            }
         }
-        // Some KingSmith firmware ignores the first subscribe: ask again if no data arrives, then reconnect.
+    }
+
+    /** Some KingSmith firmware ignores the first subscribe: ask again if no data arrives, then reconnect. */
+    private fun armWatchdog(g: BluetoothGatt, ch: BluetoothGattCharacteristic, attempt: Int) {
         watchdog?.cancel()
         val since = System.currentTimeMillis()
         watchdog = scope.launch {
             delay(6_000)
             if (lastPacketMs < since) {
-                if (attempt < 3) subscribe(g, attempt + 1) else g.disconnect()
+                if (attempt < 3 && enable(g, ch, GattPolicy.ENABLE_NOTIFICATION, control != null)) armWatchdog(g, ch, attempt + 1)
+                else g.disconnect()
             }
+        }
+    }
+
+    /** Writes a CCCD after the policy allows it. */
+    private suspend fun enable(g: BluetoothGatt, ch: BluetoothGattCharacteristic, value: ByteArray, controlOn: Boolean): Boolean {
+        val d = ch.getDescriptor(Ftms.CCCD) ?: return false
+        GattPolicy.checkDescriptorWrite(ch.uuid, d.uuid, value, controlOn)
+        g.setCharacteristicNotification(ch, true)
+        return op {
+            if (Build.VERSION.SDK_INT >= 33) {
+                g.writeDescriptor(d, value) == android.bluetooth.BluetoothStatusCodes.SUCCESS
+            } else {
+                @Suppress("DEPRECATION")
+                d.value = value
+                @Suppress("DEPRECATION")
+                g.writeDescriptor(d)
+            }
+        }?.first == BluetoothGatt.GATT_SUCCESS
+    }
+
+    private suspend fun read(g: BluetoothGatt, ch: BluetoothGattCharacteristic): ByteArray? =
+        op { g.readCharacteristic(ch) }?.takeIf { it.first == BluetoothGatt.GATT_SUCCESS }?.second
+
+    /** Sends a belt command (BeltTransport). Only on a live control connection, never queued. */
+    override suspend fun write(channel: Channel, bytes: ByteArray): Boolean = withContext(Dispatchers.Main.immediate) {
+        val g = gatt
+        val hooks = linkControl
+        if (g == null || hooks == null || _state.value != LinkState.Connected) return@withContext false
+        val ch = when (channel) {
+            Channel.CONTROL_POINT -> g.getService(Ftms.SERVICE)?.getCharacteristic(Ftms.CONTROL_POINT)
+            Channel.SUPPLEMENT -> g.getService(Ftms.SUPPLEMENT_SERVICE)?.getCharacteristic(Ftms.SUPPLEMENT_WRITE)
+        } ?: return@withContext false
+        val type = if (channel == Channel.CONTROL_POINT) BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+            else BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE // as KS Fit sends them
+        GattPolicy.checkCharacteristicWrite(ch.uuid, bytes, hooks.limits())
+        op {
+            if (Build.VERSION.SDK_INT >= 33) {
+                g.writeCharacteristic(ch, bytes, type) == android.bluetooth.BluetoothStatusCodes.SUCCESS
+            } else {
+                @Suppress("DEPRECATION")
+                ch.writeType = type
+                @Suppress("DEPRECATION")
+                ch.value = bytes
+                @Suppress("DEPRECATION")
+                g.writeCharacteristic(ch)
+            }
+        }?.first == BluetoothGatt.GATT_SUCCESS
+    }
+
+    /** Runs one GATT operation and waits up to 3 s for its callback. Null if it couldn't start or timed out. */
+    private suspend fun op(begin: () -> Boolean): Pair<Int, ByteArray?>? = gattOp.withLock {
+        val done = CompletableDeferred<Pair<Int, ByteArray?>>()
+        opDone = done
+        try {
+            if (!runCatching(begin).getOrDefault(false)) return@withLock null
+            withTimeoutOrNull(3_000) { runCatching { done.await() }.getOrNull() }
+        } finally {
+            if (opDone === done) opDone = null
         }
     }
 
@@ -227,11 +331,30 @@ class TreadmillLink(private val ctx: Context, private val onPacket: (ByteArray) 
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
             scope.launch {
-                if (status == BluetoothGatt.GATT_SUCCESS) subscribe(g, 1) else g.disconnect()
+                if (status == BluetoothGatt.GATT_SUCCESS) setup(g) else g.disconnect()
             }
         }
 
-        override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {}
+        override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {
+            scope.launch { opDone?.complete(status to null) }
+        }
+
+        override fun onCharacteristicWrite(g: BluetoothGatt, ch: BluetoothGattCharacteristic, status: Int) {
+            scope.launch { opDone?.complete(status to null) }
+        }
+
+        override fun onCharacteristicRead(g: BluetoothGatt, ch: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
+            val copy = value.copyOf()
+            scope.launch { opDone?.complete(status to copy) }
+        }
+
+        @Deprecated("Android 12 and lower")
+        override fun onCharacteristicRead(g: BluetoothGatt, ch: BluetoothGattCharacteristic, status: Int) {
+            if (Build.VERSION.SDK_INT >= 33) return
+            @Suppress("DEPRECATION")
+            val copy = ch.value?.copyOf()
+            scope.launch { opDone?.complete(status to copy) }
+        }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, ch: BluetoothGattCharacteristic, value: ByteArray) {
             handle(ch, value)
@@ -245,8 +368,13 @@ class TreadmillLink(private val ctx: Context, private val onPacket: (ByteArray) 
         }
 
         private fun handle(ch: BluetoothGattCharacteristic, value: ByteArray) {
-            if (ch.uuid != Ftms.TREADMILL_DATA) return
             val copy = value.copyOf()
+            when (ch.uuid) {
+                Ftms.TREADMILL_DATA -> {}
+                Ftms.CONTROL_POINT -> { scope.launch { linkControl?.onControlPoint(copy) }; return }
+                Ftms.SUPPLEMENT_NOTIFY -> { scope.launch { linkControl?.onSupplement(copy) }; return }
+                else -> return // Fitness Machine Status: subscribed so the treadmill reports; not needed yet
+            }
             scope.launch {
                 lastPacketMs = System.currentTimeMillis()
                 failures = 0

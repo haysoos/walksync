@@ -31,6 +31,16 @@ class Prefs private constructor(ctx: Context) {
         _device.value = null
     }
 
+    private val _control = MutableStateFlow(p.getBoolean("belt_control", false))
+    /** Belt control (SAFETY_PLAN.md rule 1): off by default, switched on after the safety screen. */
+    val control: StateFlow<Boolean> = _control
+    fun setControl(on: Boolean) { p.edit { putBoolean("belt_control", on) }; _control.value = on }
+
+    private val _maxMph = MutableStateFlow(p.getFloat("max_mph", 0f).toDouble().takeIf { it > 0 })
+    /** Owner's speed cap in mph; null = the treadmill's own maximum. */
+    val maxMph: StateFlow<Double?> = _maxMph
+    fun setMaxMph(mph: Double?) { p.edit { if (mph == null) remove("max_mph") else putFloat("max_mph", mph.toFloat()) }; _maxMph.value = mph }
+
     /** The treadmill counters last seen, so a resumed treadmill session after a restart is not counted twice. */
     var lastSeen: Counters?
         get() = p.getString("last_seen", null)?.split(',')?.mapNotNull { it.toIntOrNull() }
@@ -39,7 +49,7 @@ class Prefs private constructor(ctx: Context) {
 
     fun clearAll() {
         p.edit { clear() }
-        _units.value = Units.KM; _endAfterMin.value = 2; _device.value = null
+        _units.value = Units.KM; _endAfterMin.value = 2; _device.value = null; _control.value = false; _maxMph.value = null
     }
 
     companion object {

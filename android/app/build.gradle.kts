@@ -23,8 +23,8 @@ android {
         applicationId = "com.hiddenoutlier.walksync"
         minSdk = 28 // Android 9: also the oldest Android the Health Connect app runs on
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     signingConfigs {

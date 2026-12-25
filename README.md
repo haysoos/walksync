@@ -5,8 +5,13 @@ Health Connect, so apps like Built With Science+ and Google Health can use the s
 
     Treadmill --BLE--> Walk Sync --> Health Connect --> other apps
 
-- **Read-only.** It never starts, stops or changes the belt. The only thing it sends the treadmill is the standard
-  Bluetooth "send me notifications" request for its live data. Belt commands are blocked in code and by tests.
+- **Read-only by default.** Out of the box it never starts, stops or changes the belt: the only thing it sends is the
+  standard Bluetooth "send me notifications" request for its live data.
+- **Optional belt control** (Settings › Belt control, after a safety screen): a Belt tab with giant + / − buttons
+  (0.1 mph per tap, 0.5 mph steps while held), hold-to-start and one-tap Stop, also in the notification. Only five
+  FTMS commands and two KingSmith setup frames can be sent; everything else is blocked in code and by tests. See
+  [SAFETY_PLAN.md](SAFETY_PLAN.md). **The belt keeps running if the phone loses Bluetooth**: keep the remote within
+  reach; the app sounds an alarm if the connection drops while the belt runs.
 - **No cloud.** No internet permission, accounts, analytics, ads or trackers. Walks stay on the phone and in Health
   Connect.
 - **Write-only Health Connect access.** It writes steps, distance and a walking session; it never reads health data.
@@ -88,13 +93,16 @@ KEY_PASSWORD=...
 python3 -m venv .venv && .venv/bin/pip install bleak
 .venv/bin/python ble/scan.py        # list the treadmill's services (read-only)
 .venv/bin/python ble/log.py         # log live data and save raw packets (read-only)
+.venv/bin/python ble/bench_control.py   # belt-control bench test: stand beside the belt, remote in hand
+python3 -I ble/btsnoop_att.py btsnoop_hci.log   # decode GATT traffic from an Android Bluetooth HCI log
 ```
 
 Findings are in `PHASE1.md`; recorded packets are in `fixtures/`.
 
 ## Credits
 
-Protocol details from [mcdax/walkingpad-controller](https://github.com/mcdax/walkingpad-controller) (MIT).
+Protocol details from [mcdax/walkingpad-controller](https://github.com/mcdax/walkingpad-controller) (MIT), including
+the KingSmith unlock frame, confirmed against a capture of the official app.
 
 ## License
 

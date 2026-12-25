@@ -8,6 +8,13 @@ object Ftms {
     val TREADMILL_DATA: UUID = UUID.fromString("00002acd-0000-1000-8000-00805f9b34fb")
     val CONTROL_POINT: UUID = UUID.fromString("00002ad9-0000-1000-8000-00805f9b34fb")
     val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+    val MACHINE_STATUS: UUID = UUID.fromString("00002ada-0000-1000-8000-00805f9b34fb")
+    val SPEED_RANGE: UUID = UUID.fromString("00002ad4-0000-1000-8000-00805f9b34fb")
+
+    /** KingSmith supplement service (vendor channel). Used only for unlock and manual mode, see BeltCommands. */
+    val SUPPLEMENT_SERVICE: UUID = UUID.fromString("24e2521c-f63b-48ed-85be-c5330a00fdf7")
+    val SUPPLEMENT_NOTIFY: UUID = UUID.fromString("24e2521c-f63b-48ed-85be-c5330b00fdf7")
+    val SUPPLEMENT_WRITE: UUID = UUID.fromString("24e2521c-f63b-48ed-85be-c5330d00fdf7")
 }
 
 /** One Treadmill Data packet. Null fields were not in the packet. */
