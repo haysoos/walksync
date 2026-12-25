@@ -27,7 +27,19 @@ working exactly as now, and the app never changes any treadmill setting that cou
    | `08 02`, then `08 01` | Pause, then stop | Stop button |
    | `02 xx xx` | Set target speed (0.01 km/h) | Speed buttons, only while the belt is moving |
 
-   No settings writes (auto-stop, child lock, max speed, units, sound), no vendor channels, no incline.
+   Plus exactly two frames on the KingSmith supplement channel (`24e2521c-…0d00fdf7`), which the KS-Z3C needs
+   before it accepts any of the above (it answers Start with "control not permitted" otherwise). Both were copied
+   from a KS Fit capture (`fixtures/ksfit-control-z3c.jsonl`); neither changes a setting or moves the belt:
+
+   | Bytes | Command | When |
+   |---|---|---|
+   | `71 00 05 [r] [u32le(key + r)] [chk]` | Unlock; `key` = last four characters of the BLE name | Once after connecting |
+   | `75 01 01 01 78` | Switch from standby to manual mode | Right after unlock |
+
+   Request control (`00`) is sent before every command, as KS Fit does. Only these exact byte patterns pass; any
+   other supplement frame (clock, properties, settings) stays blocked. Added with the owner's approval 2026-12-24.
+
+   No settings writes (auto-stop, child lock, max speed, units, sound), no other vendor frames, no incline.
 4. **Stop always works and is never disabled.** One tap, no confirmation. It sends pause, waits for 0 km/h (some
    KingSmith models reject stop while the belt moves), then stop, and retries if the treadmill's data shows the
    belt still moving. A **Stop belt** button is also in the notification.

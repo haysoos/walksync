@@ -26,13 +26,33 @@ TD = "00002acd-0000-1000-8000-00805f9b34fb"
 CP = "00002ad9-0000-1000-8000-00805f9b34fb"
 STATUS = "00002ada-0000-1000-8000-00805f9b34fb"
 TRAINING = "00002ad3-0000-1000-8000-00805f9b34fb"
-NOTIFY = {TD: "treadmill_data", CP: "control_point", STATUS: "machine_status", TRAINING: "training_status"}
+SUP_NOTIFY = "24e2521c-f63b-48ed-85be-c5330b00fdf7"
+SUP_WRITE = "24e2521c-f63b-48ed-85be-c5330d00fdf7"
+NOTIFY = {TD: "treadmill_data", CP: "control_point", STATUS: "machine_status", TRAINING: "training_status",
+          SUP_NOTIFY: "supplement"}
 MAX_KMH = 3.2  # bench limit (2.0 mph)
 
 REQUEST_CONTROL = bytes([0x00])
 START = bytes([0x07])
 STOP = bytes([0x08, 0x01])
 PAUSE = bytes([0x08, 0x02])
+
+
+# KingSmith supplement channel: exactly two frames are allowed (SAFETY_PLAN.md rule 3), as KS Fit sends them.
+MANUAL_MODE = bytes([0x75, 0x01, 0x01, 0x01, 0x78])  # switch from standby to manual mode; the belt does not move
+
+
+def unlock_frame(ble_name: str, r: int) -> bytes:
+    """71 00 05 [r] [u32le(key + r)] [chk]; key = last four characters of the BLE name, little-endian."""
+    key = int.from_bytes(ble_name[-4:].encode("ascii"), "little")
+    body = bytes([0x71, 0x00, 0x05, r]) + ((key + r) & 0xFFFFFFFF).to_bytes(4, "little")
+    return body + bytes([sum(body) & 0xFF])
+
+
+def supplement_allowed(data: bytes, ble_name: str) -> bool:
+    if data == MANUAL_MODE:
+        return True
+    return len(data) == 9 and data[:3] == bytes([0x71, 0x00, 0x05]) and data[3] < 255 and data == unlock_frame(ble_name, data[3])
 
 
 def speed_cmd(kmh: float) -> bytes:
@@ -59,6 +79,8 @@ class Bench:
         self.dev, self.log, self.t0 = dev, log, time.monotonic()
         self.client = None
         self.speed = None
+        self.status = None
+        self.sup_rx = []
 
     def t(self):
         return round(time.monotonic() - self.t0, 2)
@@ -78,6 +100,10 @@ class Bench:
                         print(f"{self.t():7.1f}s  belt {p.speed_kmh:.1f} km/h  steps {p.steps}", flush=True)
                     self.speed = p.speed_kmh
             else:
+                if name == "machine_status" and b:
+                    self.status = b[0]
+                if name == "supplement":
+                    self.sup_rx.append(b)
                 print(f"{self.t():7.1f}s  [{name}] {b.hex()}", flush=True)
         return cb
 
@@ -87,6 +113,33 @@ class Bench:
         for uuid, name in NOTIFY.items():
             await self.client.start_notify(uuid, self.on(name))
         self.record("connected")
+
+    async def send_supplement(self, data: bytes, label: str, reply: bytes) -> bool:
+        if not supplement_allowed(data, self.dev.name or ""):
+            raise PermissionError(f"blocked supplement frame {data.hex()}")
+        print(f"{self.t():7.1f}s  SEND {label}: {data.hex()}", flush=True)
+        self.record("tx", label=label, hex=data.hex(), ch="supplement")
+        self.sup_rx.clear()
+        await self.client.write_gatt_char(SUP_WRITE, data, response=False)
+        end = time.monotonic() + 3
+        while time.monotonic() < end:
+            if any(r[:2] == reply for r in self.sup_rx):
+                return True
+            await asyncio.sleep(0.1)
+        return False
+
+    async def setup_control(self) -> bool:
+        """KS Fit's sequence: unlock the vendor channel, then switch to manual mode."""
+        import random
+        if not await self.send_supplement(unlock_frame(self.dev.name or "", random.randrange(255)), "unlock", b"\x71\x80"):
+            return False
+        return await self.send_supplement(MANUAL_MODE, "manual mode", b"\x75\x81")
+
+    async def command(self, data: bytes, label: str):
+        """KS Fit requests control before every command; do the same."""
+        await self.send(REQUEST_CONTROL, "request control")
+        await asyncio.sleep(0.15)
+        await self.send(data, label)
 
     async def send(self, data: bytes, label: str):
         if not allowed(data):
@@ -99,6 +152,14 @@ class Bench:
             print(f"{self.t():7.1f}s  write error: {e}", flush=True)
             self.record("tx_error", label=label, error=str(e))
 
+    async def wait_stopped(self, timeout):
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            if self.speed == 0 or self.status in (0x01, 0x02):
+                return True
+            await asyncio.sleep(0.2)
+        return False
+
     async def wait_speed(self, pred, timeout):
         end = time.monotonic() + timeout
         while time.monotonic() < end:
@@ -110,13 +171,13 @@ class Bench:
     async def stop_belt(self):
         """Stop as the app will: STOP; if still moving, PAUSE, wait for 0, STOP. Retries."""
         for attempt in range(3):
-            await self.send(STOP, "stop")
-            if await self.wait_speed(lambda s: s == 0, 6):
+            self.status = None; await self.command(STOP, "stop")
+            if await self.wait_stopped( 6):
                 return True
-            await self.send(PAUSE, "pause")
-            await self.wait_speed(lambda s: s == 0, 15)
-            await self.send(STOP, "stop after pause")
-            if await self.wait_speed(lambda s: s == 0, 4):
+            self.status = None; await self.command(PAUSE, "pause")
+            await self.wait_stopped( 15)
+            self.status = None; await self.command(STOP, "stop after pause")
+            if await self.wait_stopped( 4):
                 return True
         return False
 
@@ -132,11 +193,13 @@ async def main():
             await b.connect()
             say("Connected. Stand beside the treadmill, not on it, with the remote in your hand. Starting in 5 seconds.")
             await asyncio.sleep(6)
-            say("Requesting control.")
-            await b.send(REQUEST_CONTROL, "request control")
-            await asyncio.sleep(3)
+            say("Unlocking and switching to manual mode.")
+            if not await b.setup_control():
+                say("The treadmill did not accept the unlock. Ending the test.")
+                return
+            await asyncio.sleep(2)
             say("Starting the belt.")
-            await b.send(START, "start")
+            b.status = None; await b.command(START, "start")
             moving = await b.wait_speed(lambda s: s > 0, 15)
             b.record("note", text=f"belt moving after start: {moving}")
             if not moving:
@@ -144,16 +207,16 @@ async def main():
                 return
             await asyncio.sleep(10)
             say("Speed 1.5 miles per hour.")
-            await b.send(speed_cmd(2.4), "speed 2.4")
+            await b.command(speed_cmd(2.4), "speed 2.4")
             await b.wait_speed(lambda s: abs(s - 2.4) < 0.05, 10)
             await asyncio.sleep(5)
             say("Speed 2 miles per hour.")
-            await b.send(speed_cmd(3.2), "speed 3.2")
+            await b.command(speed_cmd(3.2), "speed 3.2")
             await b.wait_speed(lambda s: abs(s - 3.2) < 0.05, 10)
             await asyncio.sleep(5)
             say("Stopping while moving.")
-            await b.send(STOP, "stop while moving")
-            stopped = await b.wait_speed(lambda s: s == 0, 8)
+            b.status = None; await b.command(STOP, "stop while moving")
+            stopped = await b.wait_stopped( 8)
             b.record("note", text=f"plain stop while moving worked: {stopped}")
             if not stopped:
                 say("Plain stop did not work. Pausing, then stopping.")
@@ -161,12 +224,12 @@ async def main():
             await asyncio.sleep(5)
 
             say("Next, the disconnect test. Starting the belt again.")
-            await b.send(START, "start 2")
+            b.status = None; await b.command(START, "start 2")
             if not await b.wait_speed(lambda s: s > 0, 15):
                 say("The belt did not start again. Ending the test.")
                 return
             await asyncio.sleep(4)
-            await b.send(speed_cmd(2.4), "speed 2.4 (2)")
+            await b.command(speed_cmd(2.4), "speed 2.4 (2)")
             await asyncio.sleep(6)
             say("Dropping Bluetooth now. Watch the belt. Use the remote if you want it stopped. I reconnect in 15 seconds.")
             await b.client.disconnect()
@@ -175,6 +238,7 @@ async def main():
             await asyncio.sleep(15)
             say("Reconnecting.")
             await b.connect()
+            await b.setup_control()
             await b.wait_speed(lambda s: True, 8)
             b.record("note", text=f"speed seen after reconnect: {b.speed}")
             say(f"After reconnecting the belt reports {b.speed if b.speed is not None else 'unknown'} kilometers per hour. Stopping.")
